@@ -278,6 +278,17 @@ body.cc,body.cc *{cursor:none!important}
 @keyframes apexbreath{from{opacity:.04;transform:translateX(-50%) scale(1)}to{opacity:.075;transform:translateX(-50%) scale(1.03)}}
 #bg::after{content:"";position:absolute;inset:0;background:conic-gradient(from 152deg at 50% -6%,transparent 0deg,rgba(var(--orb),.10) 28deg,transparent 56deg),radial-gradient(60% 40% at 50% 0%,rgba(var(--orb),.10),transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 72%);mask-image:linear-gradient(#000,transparent 72%)}
 @media(prefers-reduced-motion:reduce){#bg i,#bg::before{animation:none!important}}
+
+/* games widget */
+.gw{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 40px;padding:12px 14px 12px 22px;border-radius:22px;text-align:left;transition:.25s}
+.gw:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.gw .stack{position:relative!important;display:flex!important;right:auto!important;top:auto!important;flex:none;padding-left:16px}
+.gw .stack img{width:38px!important;height:48px!important;margin-left:-14px!important;border-radius:11px;box-shadow:0 8px 18px -8px #000}
+.gw-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.gw-t b{font:600 1.05rem var(--f);letter-spacing:-.02em}
+.gw-t small{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gw .pill{white-space:nowrap}
+@media(max-width:640px){.gw{flex-wrap:wrap}.gw-t{flex-basis:50%}}
 </style>
 </head>
 <body>
@@ -336,10 +347,7 @@ body.cc,body.cc *{cursor:none!important}
 <label class="omni glass"><svg class="i"><use href="#s-search"/></svg><input id="q" placeholder="Search the web or type an address" autocomplete="off"><kbd>Enter</kbd></label></div>
 <div class="tiles"><button class="tile glass" data-u="youtube.com"><span class="ti"><img alt="" src="https://www.google.com/s2/favicons?domain=youtube.com&sz=64" onerror="this.replaceWith(document.createTextNode('Y'))"></span><b>YouTube</b><small>youtube.com</small></button><button class="tile glass" data-u="open.spotify.com"><span class="ti"><img alt="" src="https://www.google.com/s2/favicons?domain=open.spotify.com&sz=64" onerror="this.replaceWith(document.createTextNode('S'))"></span><b>Spotify</b><small>open.spotify.com</small></button><button class="tile glass" data-u="instagram.com"><span class="ti"><img alt="" src="https://www.google.com/s2/favicons?domain=instagram.com&sz=64" onerror="this.replaceWith(document.createTextNode('I'))"></span><b>Instagram</b><small>instagram.com</small></button><button class="tile glass" data-u="tiktok.com"><span class="ti"><img alt="" src="https://www.google.com/s2/favicons?domain=tiktok.com&sz=64" onerror="this.replaceWith(document.createTextNode('T'))"></span><b>TikTok</b><small>tiktok.com</small></button><button class="tile glass" data-u="reddit.com"><span class="ti"><img alt="" src="https://www.google.com/s2/favicons?domain=reddit.com&sz=64" onerror="this.replaceWith(document.createTextNode('R'))"></span><b>Reddit</b><small>reddit.com</small></button><button class="tile glass" data-u="discord.com"><span class="ti"><img alt="" src="https://www.google.com/s2/favicons?domain=discord.com&sz=64" onerror="this.replaceWith(document.createTextNode('D'))"></span><b>Discord</b><small>discord.com</small></button></div>
 <div class="sec">Jump back in</div><div class="rec" id="rec"></div>
-<div class="bento">
-<button class="bx glass b7" data-go="games:lib"><div class="lab">Library</div><h3 id="libn"></h3><p>The full GN catalogue, streamed on demand and ready to play.</p><div class="stack" id="stk"></div><div class="btns"><span class="pill fill">Open library</span><span class="pill" id="rnd1">Surprise me</span></div></button>
-<button class="bx glass b5" data-go="games:apex"><div class="lab">Apex Picks</div><h3 id="pickn"></h3><p>Hand-picked games, board games and open-world ports.</p><div class="btns"><span class="pill fill">Browse picks</span></div></button>
-</div>
+<button class="gw glass" data-go="games:lib"><span class="stack" id="stk"></span><span class="gw-t"><b id="libn"></b><small><span id="pickn"></span> · plus a whole web of game sites</small></span><span class="pill fill">Browse games</span><span class="pill" id="rnd1">Surprise me</span></button>
 <div class="sec">All apps</div><div class="apps" id="quick"></div>
 </div></section>
 <section class="view" id="v-games"><div class="wrap">
@@ -541,7 +549,7 @@ function fill(){
  $('#bgrid').append(cardEl('browser'),cardEl('open'),cardEl('warp'),cardEl('pebble'));
  $('#mgrid').append(cardEl('movies'),cardEl('music'),cardEl('tv'));
  $('#sgrid').append(cardEl('chat'),cardEl('cchat'));
- $('#quick').innerHTML=[['movies','Movies & TV','Films and series'],['music','Music','Songs, albums, lyrics'],['tv','Live TV','Free live channels'],['browser','Browser','Tabs and bookmarks'],['open','Open Browser','Extensions and tools'],['chat','Apex AI','Ask anything'],['cchat','Rooms','Chat with friends'],['guessr','Guessr','Guess where you are'],['surge','Surge Games','Classic games hub'],['lib','GN Library',GN.length+' games'],['ugs','UGS Library',UGSL.length+' games']].map(([k,l,d])=>'<button class="app glass" data-q="'+k+'"><span class="ai">'+ic(k==='lib'?'lib':k==='ugs'?'dice':APPS[k].i)+'</span><span><b>'+esc(l)+'</b><small>'+esc(d)+'</small></span></button>').join('');
+ $('#quick').innerHTML=[['movies','Movies & TV','Films and series'],['music','Music','Songs, albums, lyrics'],['tv','Live TV','Free live channels'],['browser','Browser','Tabs and bookmarks'],['open','Open Browser','Extensions and tools'],['chat','Apex AI','Ask anything'],['cchat','Rooms','Chat with friends'],['guessr','Guessr','Guess where you are'],['surge','Surge Games','Classic games hub']].map(([k,l,d])=>'<button class="app glass" data-q="'+k+'"><span class="ai">'+ic(k==='lib'?'lib':k==='ugs'?'dice':APPS[k].i)+'</span><span><b>'+esc(l)+'</b><small>'+esc(d)+'</small></span></button>').join('');
  $('#bsc').innerHTML=[['GitHub','github.com'],['YouTube','youtube.com'],['Wikipedia','wikipedia.org'],['Reddit','reddit.com'],['Google','google.com']].map(([n,u])=>'<button class="chip glass" data-u="'+u+'">'+n+'</button>').join('');
  $('#libn').textContent=GN.length+' games';$('#pickn').textContent=PICKS.length+' picks';
  $('#stk').innerHTML=[0,1,2,3].map(i=>{const g=GN[(Math.random()*GN.length)|0];return '<img loading="lazy" alt="" style="--r:'+(i*4-6)+'deg" src="'+cover(g)+'">'}).join('');
