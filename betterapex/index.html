@@ -265,20 +265,19 @@ body.cc,body.cc *{cursor:none!important}
 .btn.on{background:var(--inv);color:var(--invt)}
 .btn.red{background:#e5484d;border-color:transparent;color:#fff}
 
-/* home look */
-#bg i{display:block!important;filter:blur(90px);will-change:transform}
-#bg i:nth-child(1){background:#6366f1;opacity:.34;width:52vw;height:52vw;left:-12vw;top:-18vw;animation:dr 22s ease-in-out infinite alternate}
-#bg i:nth-child(2){background:#ec4899;opacity:.24;width:44vw;height:44vw;right:-10vw;top:6vh;animation:dr 28s ease-in-out -9s infinite alternate}
-#bg i:nth-child(3){background:#06b6d4;opacity:.22;width:56vw;height:34vw;left:18vw;bottom:-20vw;animation:dr 34s ease-in-out -16s infinite alternate}
-#bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.4px);background-size:26px 26px;-webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent 85%);mask-image:radial-gradient(70% 60% at 50% 30%,#000,transparent 85%);opacity:.55}
-#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55))}
-.hero-card{background-image:radial-gradient(60% 90% at 10% 0%,rgba(99,102,241,.34),transparent 62%),radial-gradient(55% 80% at 94% 6%,rgba(236,72,153,.26),transparent 62%),radial-gradient(70% 70% at 55% 118%,rgba(34,211,238,.2),transparent 62%)}
-.hero-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang,0deg),rgba(99,102,241,0),rgba(129,140,248,.9),rgba(236,72,153,.9),rgba(34,211,238,.8),rgba(99,102,241,0) 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:spin 9s linear infinite}
-@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes spin{to{--ang:360deg}}
-.hc-brand b{background:linear-gradient(180deg,#fff,#a5b4fc 150%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tile:hover,.bx:hover,.app:hover{border-color:rgba(165,180,252,.55);box-shadow:0 0 0 1px rgba(165,180,252,.25),0 18px 40px -18px rgba(99,102,241,.55)}
-@media(prefers-reduced-motion:reduce){#bg i,.hero-card::after{animation:none}}
+/* apex look */
+#bg i{display:block!important;border-radius:0;filter:none;left:0!important;right:auto!important;top:auto!important;bottom:0;width:200vw!important;
+ background:linear-gradient(180deg,rgba(var(--orb),.30),rgba(var(--orb),.03) 80%);
+ -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:100vw 100%;mask-size:100vw 100%;will-change:transform}
+#bg i:nth-child(1){height:58vh!important;opacity:.16;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20300V170L140%20230%20260%20120%20380%20210%20520%2040%20650%20200%20770%20140%20900%20230%201020%20110%201120%20190%201200%20170V300Z%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20300V170L140%20230%20260%20120%20380%20210%20520%2040%20650%20200%20770%20140%20900%20230%201020%20110%201120%20190%201200%20170V300Z%22%2F%3E%3C%2Fsvg%3E");animation:ridge 220s linear infinite!important}
+#bg i:nth-child(2){height:44vh!important;opacity:.22;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20300V215L110%20150%20190%20200%20330%2060%20450%20195%20560%20125%20690%20225%20800%2095%20930%20190%201040%20145%201200%20215V300Z%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20300V215L110%20150%20190%20200%20330%2060%20450%20195%20560%20125%20690%20225%20800%2095%20930%20190%201040%20145%201200%20215V300Z%22%2F%3E%3C%2Fsvg%3E");animation:ridge 150s linear infinite reverse!important}
+#bg i:nth-child(3){height:30vh!important;opacity:.34;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20300V230L90%20190%20200%20235%20320%20150%20440%20225%20600%20160%20720%20235%20850%20175%20980%20240%201100%20200%201200%20230V300Z%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20300V230L90%20190%20200%20235%20320%20150%20440%20225%20600%20160%20720%20235%20850%20175%20980%20240%201100%20200%201200%20230V300Z%22%2F%3E%3C%2Fsvg%3E");animation:ridge 100s linear infinite!important}
+@keyframes ridge{to{transform:translateX(-100vw)}}
+#bg::before{content:"";position:absolute;left:50%;top:-6vh;width:min(120vh,110vw);aspect-ratio:1;transform:translateX(-50%);
+ background:rgb(var(--orb));opacity:.055;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%208%2056%2054H42L32%2034%2022%2054H8z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%208%2056%2054H42L32%2034%2022%2054H8z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;animation:apexbreath 9s ease-in-out infinite alternate}
+@keyframes apexbreath{from{opacity:.04;transform:translateX(-50%) scale(1)}to{opacity:.075;transform:translateX(-50%) scale(1.03)}}
+#bg::after{content:"";position:absolute;inset:0;background:conic-gradient(from 152deg at 50% -6%,transparent 0deg,rgba(var(--orb),.10) 28deg,transparent 56deg),radial-gradient(60% 40% at 50% 0%,rgba(var(--orb),.10),transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 72%);mask-image:linear-gradient(#000,transparent 72%)}
+@media(prefers-reduced-motion:reduce){#bg i,#bg::before{animation:none!important}}
 </style>
 </head>
 <body>
