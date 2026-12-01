@@ -325,6 +325,7 @@ body.cc,body.cc *{cursor:none!important}
 @keyframes topospin{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1)}}
 @keyframes chevbreath{from{transform:scale(.96);opacity:.18}to{transform:scale(1.05);opacity:.3}}
 @media(prefers-reduced-motion:reduce){#bg i{animation:none!important}}
+.gcount{font:600 12px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:4px 2px 14px}
 </style>
 </head>
 <body>
@@ -392,9 +393,9 @@ body.cc,body.cc *{cursor:none!important}
 </div></section>
 <section class="view" id="v-games"><div class="wrap">
 <h2 class="t">Games</h2><p class="sub">Every game from every Apex site, in one place. Tap the heart to keep your favorites.</p>
-<div class="seg glass"><button data-s="apex" class="on">Apex Picks</button><button data-s="lib">GN Library</button><button data-s="ugs">UGS Library</button><button data-s="wasm">WASM Library <span class="n">38,701</span></button><button data-s="more">More games <span class="n">542</span></button><button data-s="fav">Favorites</button></div>
+<div class="seg glass"><button data-s="apex" class="on">Apex Picks</button><button data-s="lib">GN Library</button><button data-s="ugs">UGS Library</button><button data-s="wasm">WASM Library</button><button data-s="more">More games</button><button data-s="fav">Favorites</button></div>
 <div class="bar"><label class="search glass"><svg class="i"><use href="#s-search"/></svg><input id="gq" placeholder="Search games" autocomplete="off"></label><button class="btn glass" id="rnd2">Random game</button></div>
-<div class="bar" id="gtags"></div><div class="gg" id="gg"></div><div id="more"></div>
+<div class="bar" id="gtags"></div><div class="gcount" id="gcount"></div><div class="gg" id="gg"></div><div id="more"></div>
 </div></section>
 <section class="view" id="v-browse"><div class="wrap">
 <h2 class="t">Browse</h2><p class="sub">Pick the engine that gets you through. Set the default one in Settings.</p>
@@ -580,7 +581,7 @@ function cardUGS(it){const c=document.createElement('button');c.className='gc gl
  c.innerHTML='<div class="cv" style="background:linear-gradient(145deg,hsl('+h+',68%,46%),hsl('+h2+',72%,32%));color:#fff;padding:12px;text-align:center;font:700 1.15rem/1.15 var(--f);letter-spacing:-.02em;word-break:break-word;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,.35)"><span style="display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden">'+esc(it.n)+'</span></div><div class="nm"><b>'+esc(it.n)+'</b><i>'+esc(it.c[0]||'UGS Library')+'</i></div>';
  c.onclick=()=>openUGS(it);return fav(c,'ugs:'+it.f)}
 function draw(){const q=gtxt.toLowerCase();if(shelf==='wasm'){list=WAG.filter(g=>(tag==='All'||g[2]===tag)&&(!q||g[1].toLowerCase().includes(q)));$('#gg').innerHTML='';shown=0;more();return}if(shelf==='more'||shelf==='fav'){list=shelfList(q);$('#gg').innerHTML='';shown=0;more();return}list=shelf==='ugs'?UGSL.filter(g=>(tag==='All'||g.c.includes(tag))&&(!q||g.n.toLowerCase().includes(q))):shelf==='lib'?GN.filter(g=>!q||g.n.toLowerCase().includes(q)):PICKS.filter(p=>(tag==='All'||p.g===tag)&&(!q||p.n.toLowerCase().includes(q)));$('#gg').innerHTML='';shown=0;more()}
-function more(){const g=$('#gg'),end=Math.min(list.length,shown+PAGE);for(;shown<end;shown++)g.appendChild(shelf==='wasm'?cardWA(list[shown]):shelf==='ugs'?cardUGS(list[shown]):(shelf==='more'||shelf==='fav')?cardAny(list[shown]):card(list[shown],shown,shelf==='lib'));$('#more').textContent=list.length?(shown<list.length?'Loading more…':list.length+' games'):(shelf==='fav'?'No favorites yet. Tap the heart on any game.':'Nothing matches that.')}
+function more(){if(!shown)gcountUpd();const g=$('#gg'),end=Math.min(list.length,shown+PAGE);for(;shown<end;shown++)g.appendChild(shelf==='wasm'?cardWA(list[shown]):shelf==='ugs'?cardUGS(list[shown]):(shelf==='more'||shelf==='fav')?cardAny(list[shown]):card(list[shown],shown,shelf==='lib'));$('#more').textContent=list.length?(shown<list.length?'Loading more…':list.length+' games'):(shelf==='fav'?'No favorites yet. Tap the heart on any game.':'Nothing matches that.')}
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&shown<list.length)more()},{root:$('#v-games'),rootMargin:'400px'}).observe($('#more'));
 const rndGame=()=>{if(shelf==='wasm'&&view==='games'){openWA(WAG[Math.random()*WAG.length|0]);return}if(shelf==='ugs'&&view==='games'){openUGS(UGSL[Math.random()*UGSL.length|0]);return}const g=GN[Math.random()*GN.length|0];openGN(g)};
 /* ---- tiles ---- */
@@ -986,6 +987,8 @@ function cardWA(g){const c=document.createElement('button'),h=hs(g[1])%360;c.cla
  c.onclick=()=>openWA(g);return fav(c,'wa:'+g[0])}
 
 function waTags(){return WA_TAGS.map(x=>'<button class="tg'+(x===tag?' on':'')+'" data-t="'+esc(x)+'">'+esc(x)+'</button>').join('')}
+
+function gcountUpd(){const gc=$('#gcount');if(!gc)return;const n=list.length;gc.textContent=n.toLocaleString('en-US')+(shelf==='fav'?(n===1?' favorite':' favorites'):(n===1?' game':' games'))}
 
 /* ---------- Voice call: WebRTC rooms (mesh) with PeerJS' free signalling; the library is built into this file ---------- */
 const VC={peer:null,stream:null,room:'',name:'',slot:-1,myId:'',peers:new Map(),muted:false,deaf:false,ctx:null,timer:0,raf:0,msg:'',joining:false};
