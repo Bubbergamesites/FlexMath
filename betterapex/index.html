@@ -994,7 +994,22 @@ function gcountUpd(){const gc=$('#gcount');if(!gc)return;const n=list.length;gc.
 /* ---------- Miniplay Library (miniplay.com, opened from its own embed page through the proxy) ---------- */
 const MPM=new Map(MPG.map(g=>[g[0],g]));
 const mpEmbed=g=>'https://www.miniplay.com/embed/'+g[0];
-function openMP(g){openUrlWin(g[2],mpEmbed(g))}
+/* Miniplay's play page wraps the real game in extra frames, and the proxy shows those as a black screen. So the helper network
+   fetches that page first, reads the game's own address out of it, and the proxy opens that address straight away. */
+async function mpPlayerUrl(g){
+ const emb=mpEmbed(g);
+ try{
+  await ensureProxy();
+  const r=await tmo(bareC.fetch(emb),15000,'Looking up the game');
+  const h=await r.text(),x=h.match(/playerIframe\.src ?= ?"([^"]+)"/);
+  if(x){let u=x[1].replace(/\\\//g,'/');if(u[0]==='/')u='https://www.miniplay.com'+u;return u}
+ }catch(e){}
+ return emb}
+async function openMP(g){
+ toast('Loading '+g[2]+'…');
+ const u=await mpPlayerUrl(g);
+ openVia(u,g[2]);
+ LS.set('recent',LS.get('recent',[]).filter(x=>x.k!=='u:'+u));recent('mp:'+g[0],g[2])}
 function mpTags(){return MP_TAGS.map(x=>'<button class="tg'+(x===tag?' on':'')+'" data-t="'+esc(x)+'">'+esc(x)+'</button>').join('')}
 function cardMP(g){const c=document.createElement('button'),h=hs(g[2])%360;c.className='gc glass';c.title=g[2];
  c.innerHTML='<div class="cv" style="background:linear-gradient(135deg,hsl('+h+' 40% 28%),hsl('+((h+40)%360)+' 44% 14%))"><img loading="lazy" decoding="async" alt="" src="https://www1.minijuegosgratis.com/v3/games/thumbnails/'+g[1]+'_1.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'_1.jpg\',\'_3.jpg\')}else this.remove()"></div><div class="nm"><b>'+esc(g[2])+'</b><i>'+esc(g[3])+'</i></div>';
