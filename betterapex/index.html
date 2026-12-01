@@ -358,6 +358,7 @@ body.cc,body.cc *{cursor:none!important}
 <button class="rb" data-app="open" data-l="Open Browser"><svg class="i"><use href="#s-bolt"/></svg><span>Open Browser</span><i class="dot"></i></button>
 <button class="rb" data-app="warp" data-l="Warp"><svg class="i"><use href="#s-bolt"/></svg><span>Warp</span><i class="dot"></i></button>
 <button class="rb" data-app="pebble" data-l="Pebble"><svg class="i"><use href="#s-web"/></svg><span>Pebble</span><i class="dot"></i></button>
+<button class="rb" data-v="browse" data-l="Proxy sites"><svg class="i"><use href="#s-web"/></svg><span>Proxy sites</span></button>
 <div class="rl">Watch &amp; Listen</div>
 <button class="rb" data-app="movies" data-l="Movies &amp; TV"><svg class="i"><use href="#s-film"/></svg><span>Movies &amp; TV</span><i class="dot"></i></button>
 <button class="rb" data-app="music" data-l="Music"><svg class="i"><use href="#s-music"/></svg><span>Music</span><i class="dot"></i></button>
@@ -399,7 +400,7 @@ body.cc,body.cc *{cursor:none!important}
 <h2 class="t">Browse</h2><p class="sub">Pick the engine that gets you through. Set the default one in Settings.</p>
 <label class="omni glass" style="margin-top:0"><svg class="i"><use href="#s-search"/></svg><input id="bq" placeholder="Search or enter an address" autocomplete="off"><kbd>Enter</kbd></label>
 <div class="grid" id="bgrid" style="margin-top:20px"></div>
-<h4 class="lab" style="margin:30px 0 12px">Shortcuts</h4><div class="chips" id="bsc"></div>
+<h4 class="lab" style="margin:30px 0 12px">Shortcuts</h4><div class="chips" id="bsc"></div><h4 class="lab" style="margin:34px 0 12px">Proxy sites <span class="n" id="psn"></span></h4><p class="sub" style="margin:-4px 0 14px">Game and unblocker sites, opened through your selected engine.</p><label class="omni glass" style="margin-top:0"><svg class="i"><use href="#s-search"/></svg><input id="psq" placeholder="Search proxy sites" autocomplete="off"></label><div class="gg" id="pgrid" style="margin-top:18px"></div>
 </div></section>
 <section class="view" id="v-media"><div class="wrap"><h2 class="t">Watch &amp; Listen</h2><p class="sub">Movies, live channels and music.</p><div class="grid" id="mgrid"></div></div></section>
 <section class="view" id="v-social"><div class="wrap"><h2 class="t">Chat</h2><p class="sub">Talk to an AI or open a room with friends.</p><div class="grid" id="sgrid"></div></div></section>
@@ -967,6 +968,13 @@ function dcBoot(){
 
 
 
+
+/* ---------- Browse > Proxy sites ---------- */
+function drawPS(){const q=($('#psq').value||'').toLowerCase(),g=$('#pgrid'),L=SITEG.filter(s=>s.g==='Game sites'&&s.n.toLowerCase().includes(q));
+ g.innerHTML='';$('#psn').textContent=L.length;
+ L.forEach(s=>{const c=cardSite(s);c.onclick=()=>{recent(siteKey(s),s.n);openVia(s.u,s.n)};g.appendChild(c)});
+ if(!L.length)g.innerHTML='<p class="sub">Nothing matches that.</p>'}
+$('#psq').addEventListener('input',drawPS);drawPS();
 
 /* ---------- Voice call: WebRTC rooms (mesh) with PeerJS' free signalling; the library is built into this file ---------- */
 const VC={peer:null,stream:null,room:'',name:'',slot:-1,myId:'',peers:new Map(),muted:false,deaf:false,ctx:null,timer:0,raf:0,msg:'',joining:false};
