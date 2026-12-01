@@ -616,7 +616,7 @@ function buildSet(){$('#set').innerHTML='<div style="display:flex;justify-conten
 +'<h4>Browsing</h4>'+row('Search engine','',opts('engine',Object.entries(ENG).map(([k,v])=>[k,v[0]])))
 +row('Wisp server','<span id="ws"></span>','<div style="display:flex;gap:6px"><input class="in" id="wurl" value="'+esc(S.wisp)+'" style="width:170px"><button class="btn" id="wt">Test</button></div>')
 +row('Reset wisp','','<button class="btn" id="wr">Default</button>')
-+engineRows()+'<h4>Privacy</h4>'+'<div style="padding:12px 0 8px;font-size:14px">Tab cloak<small style="display:block;color:var(--mu);font-size:12px">The title and icon shown on the browser tab</small></div>'+opts('cloak',[...Object.entries(CLOAKS).map(([k,v])=>[k,v[2]||k]),['custom','Custom']])
++engineRows()+row('Open Miniplay games directly','Turn on if a game stays black through the proxy',sw('mpDirect'))+'<h4>Privacy</h4>'+'<div style="padding:12px 0 8px;font-size:14px">Tab cloak<small style="display:block;color:var(--mu);font-size:12px">The title and icon shown on the browser tab</small></div>'+opts('cloak',[...Object.entries(CLOAKS).map(([k,v])=>[k,v[2]||k]),['custom','Custom']])
 +(S.cloak==='custom'?row('Custom title','','<input class="in" id="ct" value="'+esc(S.cTitle)+'">'):'')
 +row('Panic key','Press the combo, or leave empty','<input class="in" id="pk" readonly placeholder="Click, press keys" value="'+esc(S.panicKey)+'">')+row('Panic destination','','<input class="in" id="pu" value="'+esc(S.panicUrl)+'">')
 +row('Confirm before leaving','',sw('leave'))+row('Open in about:blank','Hides Apex from history','<button class="btn" id="ab">Launch</button>')
@@ -1006,6 +1006,7 @@ async function mpPlayerUrl(g){
  }catch(e){}
  return emb}
 async function openMP(g){
+ if(S.mpDirect){const e=mpEmbed(g);recent('mp:'+g[0],g[2]);mk(g[2],'x'+e,w=>{w.f.src=e});return}
  toast('Loading '+g[2]+'…');
  const u=await mpPlayerUrl(g);
  openVia(u,g[2]);
