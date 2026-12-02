@@ -1,21 +1,18 @@
 <!doctype html>
 <html lang="en" data-theme="onyx" data-bg="orbs">
 <head><script>(function () {
-  var p = '', ua = navigator.userAgent || '';
-  try { p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ''; } catch (e) {}
-  var uad = ''; try { uad = (navigator.userAgentData && navigator.userAgentData.platform) || ''; } catch (e) {}
-  var mac = /^mac/i.test(uad);
-  if (!mac) {
-    // Safari and Firefox on a Mac only say so in the user agent; iPads send the same text but have a touch screen
-    mac = (/^mac/i.test(p) || /Macintosh|Mac OS X/.test(ua)) && !/iPhone|iPad|iPod|Android|CrOS|Windows|Linux/.test(ua) && !(navigator.maxTouchPoints > 1);
-  }
-  if (!mac) return;
+  // Only Windows computers and Chromebooks may open this page.
+  var ua = navigator.userAgent || '', uad = '';
+  try { uad = (navigator.userAgentData && navigator.userAgentData.platform) || ''; } catch (e) {}
+  var ok = /^windows$/i.test(uad) || /^chrome ?os$/i.test(uad) ||
+    (!uad && (/Windows NT/.test(ua) || /\bCrOS\b/.test(ua)) && !/Android|iPhone|iPad|iPod/.test(ua));
+  if (ok) return;
   try { window.stop(); } catch (e) {}
   var d = document.documentElement;
   d.removeAttribute('data-theme');
   d.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not available</title></head>' +
     '<body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b0b0c;color:#9a9a9f;font:15px system-ui,sans-serif;text-align:center">' +
-    '<div><div style="font-size:42px;color:#e8e8ea;margin-bottom:8px">Not available</div>This site cannot be opened on Mac computers.</div></body>';
+    '<div><div style="font-size:42px;color:#e8e8ea;margin-bottom:8px">Not available</div>This site is not available on this device.</div></body>';
   throw new Error('blocked');
 })();
 </script>
