@@ -1130,7 +1130,8 @@ function frameAlive(f,depth){
   if(depth>3)return true;let kd;try{kd=k.contentDocument}catch(e){return true}
   if(!kd)return true;if(frameAlive(k,depth+1))return true}
  return false}
-/* A game window that is still empty after 20 seconds is tried with the other proxy engine; still empty 20 seconds later, it opens directly. */
+/* A game window that is still completely empty after 40 seconds is tried with the other proxy engine; still empty 40 seconds later, it opens directly.
+   (Slow games show a loading screen with pictures or text, which counts as alive, so they are left alone.) */
 function gameWatch(w,title,getEng,setEng,getUrl,fresh){
  let stage=0;
  const tick=async()=>{
@@ -1138,10 +1139,10 @@ function gameWatch(w,title,getEng,setEng,getUrl,fresh){
   if(frameAlive(w.f))return;
   stage++;
   let nu;try{if(fresh)nu=await fresh()}catch(e){}
-  if(stage===1){const alt=getEng()==='sj'?'uv':'sj';if(engineOK(alt)){toast(title+' is not showing yet, trying '+(alt==='uv'?'Ultraviolet':'Scramjet'));setEng(alt,nu);setTimeout(tick,20000);return}}
+  if(stage===1){const alt=getEng()==='sj'?'uv':'sj';if(engineOK(alt)){toast(title+' is not showing yet, trying '+(alt==='uv'?'Ultraviolet':'Scramjet'));setEng(alt,nu);setTimeout(tick,40000);return}}
   toast(title+' would not load through the proxy, so it opened directly');
   w.f.src=nu||getUrl()};
- setTimeout(tick,20000)}
+ setTimeout(tick,40000)}
 
 /* ---------- Voice call: WebRTC rooms (mesh) with PeerJS' free signalling; the library is built into this file ---------- */
 const VC={peer:null,stream:null,room:'',name:'',slot:-1,myId:'',peers:new Map(),muted:false,deaf:false,ctx:null,timer:0,raf:0,msg:'',joining:false};
