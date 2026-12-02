@@ -8,7 +8,7 @@
     (!uad && (/Windows NT/.test(ua) || /\bCrOS\b/.test(ua)) && !/Android|iPhone|iPad|iPod/.test(ua));
 
   // 2. Virtual machines are turned away. A web page cannot see this for certain, so it only trusts clear signs:
-  //    a VM name in the user agent, a virtual graphics card named by its maker, or a software-drawn screen on a machine with 2 or fewer cores.
+  //    a VM name in the user agent, a virtual graphics card named by its maker, or a software-drawn screen (Software, SwiftShader, Microsoft Basic Render Driver) on a machine with 2 or fewer cores.
   function isVM() {
     if (/VirtualBox|VMware|QEMU|Parallels|Hyper-?V/i.test(ua)) return true;
     var r = '';
@@ -21,12 +21,12 @@
       }
     } catch (e) {}
     r = String(r);
+    // a virtual graphics card named by its maker is a VM even if the name also mentions a real GPU maker (passthrough)
+    if (/vmware|virtualbox|vbox|parallels|qemu|virtio|svga3d|vmsvga|hyper-?v|bochs|vgpu/i.test(r)) return true;
     // a real graphics card from a known maker always gets in, whatever the core count
     if (/intel|amd|apple|nvidia/i.test(r)) return false;
-    // a virtual graphics card named by its maker
-    if (/vmware|virtualbox|vbox|parallels|qemu|virtio|svga3d|vmsvga|hyper-?v|bochs|vgpu/i.test(r)) return true;
     // 2 or fewer cores is only a sign of a VM when the screen is also drawn by software
-    if ((navigator.hardwareConcurrency || 8) <= 2) return /software|swiftshader/i.test(r);
+    if ((navigator.hardwareConcurrency || 8) <= 2) return /software|swiftshader|microsoft basic render driver/i.test(r);
     return false;
   }
   if (ok && !isVM()) return;
