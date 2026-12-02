@@ -1,12 +1,33 @@
 <!doctype html>
 <html lang="en" data-theme="onyx" data-bg="orbs">
 <head><script>(function () {
-  // Only Windows computers and Chromebooks may open this page.
+  // 1. Only Windows computers and Chromebooks may open this page.
   var ua = navigator.userAgent || '', uad = '';
   try { uad = (navigator.userAgentData && navigator.userAgentData.platform) || ''; } catch (e) {}
   var ok = /^windows$/i.test(uad) || /^chrome ?os$/i.test(uad) ||
     (!uad && (/Windows NT/.test(ua) || /\bCrOS\b/.test(ua)) && !/Android|iPhone|iPad|iPod/.test(ua));
-  if (ok) return;
+
+  // 2. Virtual machines are turned away. A web page cannot see this for certain, so it only trusts clear signs:
+  //    a virtual graphics card named by its maker, a VM name in the user agent, or a software-drawn screen on a very small machine.
+  function isVM() {
+    if (/VirtualBox|VMware|QEMU|Parallels|Hyper-?V/i.test(ua)) return true;
+    var r = '';
+    try {
+      var c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (gl) {
+        var x = gl.getExtension('WEBGL_debug_renderer_info');
+        r = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) + ' ' + gl.getParameter(x.UNMASKED_VENDOR_WEBGL)
+              : gl.getParameter(gl.RENDERER) + ' ' + gl.getParameter(gl.VENDOR);
+      }
+    } catch (e) {}
+    r = String(r);
+    if (/vmware|virtualbox|vbox|parallels|qemu|virtio|svga3d|vmsvga|hyper-?v|bochs|vgpu/i.test(r)) return true;
+    var soft = /swiftshader|llvmpipe|softpipe|basic render/i.test(r);
+    var small = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
+    return soft && small;
+  }
+  if (ok && !isVM()) return;
+
   try { window.stop(); } catch (e) {}
   var d = document.documentElement;
   d.removeAttribute('data-theme');
