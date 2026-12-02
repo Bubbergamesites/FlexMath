@@ -779,10 +779,11 @@ function openVia(u,title,eng,opts){
  recent('u:'+u,title);
  return mk(title,'x'+eng+u,async w=>{
   try{await ensureProxy();
-   const go=()=>{if(eng==='uv')w.f.src=uvAddr(u);else{if(!w.sj)w.sj=sjc.createFrame(w.f);w.sj.go(u)}};
+   let cur=eng,cu=u;const go=()=>{if(cur==='uv')w.f.src=uvAddr(cu);else{if(!w.sj)w.sj=sjc.createFrame(w.f);w.sj.go(cu)}};
    go();let tries=0;
    w.f.addEventListener('load',()=>{setTimeout(async()=>{if(tries<2&&proxyBad(w.f)){tries++;try{await nextRelay();go()}catch(e){}}},400)});
-  }catch(err){toast('Could not start '+e.n+': '+err.message+' Using Cobalt.');w.f.src='about:blank';closeWin(w);(opts&&opts.game)?openGameBrowser(u,title):openApp('browser','#'+u)}})}
+   if(opts&&opts.game)gameWatch(w,title,()=>cur,(x,nu)=>{cur=x;if(nu)cu=nu;go()},()=>cu,opts.fresh);
+  }catch(err){if(opts&&opts.game){toast('The proxy could not start here ('+err.message+'), so '+title+' opened directly');let nu=u;try{if(opts.fresh)nu=await opts.fresh()}catch(x){}w.f.src=nu;return}toast('Could not start '+e.n+': '+err.message+' Using Cobalt.');w.f.src='about:blank';closeWin(w);(opts&&opts.game)?openGameBrowser(u,title):openApp('browser','#'+u)}})}
 /* Opens one of the built-in pages in a window. As a blob: address it can take a #address; but a blob made inside a file:// page
    has no storage, which left Curl and the other single-file browsers blank, so from a file the page goes in as srcdoc (it keeps
    the file's storage) and the #address is set by a line at the top of it. */
@@ -1102,7 +1103,7 @@ async function openLM(g){
  recent('lm:'+g[0],g[1]);
  if(S.mpDirect){mk(g[1],'x'+u,w=>{w.f.src=u});return}
  /* Ultraviolet plays these games (including the Flash ones) where Scramjet breaks their files, so it is the default here; an engine picked in Settings wins */
- openVia(u,g[1],(S.eng&&S.eng!=='auto')?undefined:(engineOK('uv')?'uv':undefined),{game:1});
+ openVia(u,g[1],(S.eng&&S.eng!=='auto')?undefined:(engineOK('uv')?'uv':undefined),{game:1,fresh:async()=>(await tmo(Lumin.getGameUrl(g[0]),20000,'Getting the game')).url});
  /* the address is single use, so it must not stay in Jump back in */
  LS.set('recent',LS.get('recent',[]).filter(x=>x.k!=='u:'+u))}
 function openLMId(id){
@@ -1115,6 +1116,32 @@ function openGameBrowser(u,title){
  let h=prep(P.browser,'browser');
  h+='<style id="game-only">.browser-container{display:block!important}.browser-container>*:not(#iframe-container){display:none!important}#iframe-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;border-radius:0!important;border:0!important}#iframe-container iframe{inset:0!important;width:100%!important;height:100%!important;border-radius:0!important}</style>';
  return openDoc(title||hostOf(u),'cb:'+u,h,'#'+u)}
+
+/* Is a proxied game window showing anything? Looks inside the page and any frames it has (they are on Apex's own address, so they can be read).
+   A frame it cannot read counts as showing something, because it cannot be judged. */
+function frameAlive(f,depth){
+ depth=depth||0;let d;try{d=f.contentDocument}catch(e){return true}
+ if(!d||!d.body)return false;
+ if(depth===0&&proxyBad(f))return false;
+ const big=e=>e.clientWidth>=64&&e.clientHeight>=64;
+ if([...d.querySelectorAll('canvas,video,object,embed,img,svg')].some(big))return true;
+ if((d.body.innerText||'').trim().length>20)return true;
+ for(const k of d.querySelectorAll('iframe')){
+  if(depth>3)return true;let kd;try{kd=k.contentDocument}catch(e){return true}
+  if(!kd)return true;if(frameAlive(k,depth+1))return true}
+ return false}
+/* A game window that is still empty after 20 seconds is tried with the other proxy engine; still empty 20 seconds later, it opens directly. */
+function gameWatch(w,title,getEng,setEng,getUrl,fresh){
+ let stage=0;
+ const tick=async()=>{
+  if(!w.f||!w.f.isConnected)return;
+  if(frameAlive(w.f))return;
+  stage++;
+  let nu;try{if(fresh)nu=await fresh()}catch(e){}
+  if(stage===1){const alt=getEng()==='sj'?'uv':'sj';if(engineOK(alt)){toast(title+' is not showing yet, trying '+(alt==='uv'?'Ultraviolet':'Scramjet'));setEng(alt,nu);setTimeout(tick,20000);return}}
+  toast(title+' would not load through the proxy, so it opened directly');
+  w.f.src=nu||getUrl()};
+ setTimeout(tick,20000)}
 
 /* ---------- Voice call: WebRTC rooms (mesh) with PeerJS' free signalling; the library is built into this file ---------- */
 const VC={peer:null,stream:null,room:'',name:'',slot:-1,myId:'',peers:new Map(),muted:false,deaf:false,ctx:null,timer:0,raf:0,msg:'',joining:false};
