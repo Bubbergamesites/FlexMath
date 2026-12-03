@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lumin bridge</title>
+<!-- Runs the LuminSDK on a normal https address so a page opened from file:// (which the SDK cannot start in) can use it.
+     The parent page sends {lumin:'call', id, method, args}; this page answers {lumin:'reply', id, value | err}. -->
+<script src="https://cdn.jsdelivr.net/gh/luminsdk/script@latest/lumin.min.js"></script>
+<script>
+(function () {
+  var ready = null;
+  function init() {
+    return ready = ready || Promise.resolve().then(function () { return Lumin.init({ headless: true }); })
+      .catch(function (e) { ready = null; throw e; });
+  }
+  // a blob address made here is only usable here, so images travel as data addresses
+  function toData(blobUrl) {
+    return fetch(blobUrl).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(b); });
+    });
+  }
+  var ALLOWED = { getGames: 1, getRandomGames: 1, getCategories: 1, getGameUrl: 1, getImageUrl: 1, search: 1 };
+  function reply(src, origin, id, value, err) {
+    try { src.postMessage({ lumin: 'reply', id: id, value: value, err: err }, origin === 'null' ? '*' : origin); } catch (e) {}
+  }
+  window.addEventListener('message', function (e) {
+    var m = e.data || {};
+    if (m.lumin !== 'call' || !e.source) return;
+    var origin = e.origin;
+    if (!ALLOWED[m.method]) return reply(e.source, origin, m.id, null, 'unknown method');
+    init().then(function () { return Lumin[m.method].apply(Lumin, m.args || []); })
+      .then(function (v) { return m.method === 'getImageUrl' ? toData(v) : v; })
+      .then(function (v) { reply(e.source, origin, m.id, v); },
+            function (x) { reply(e.source, origin, m.id, null, String(x && x.message || x)); });
+  });
+  init().then(function () { if (parent !== window) parent.postMessage({ lumin: 'ready' }, '*'); },
+              function (x) { if (parent !== window) parent.postMessage({ lumin: 'failed', err: String(x && x.message || x) }, '*'); });
+})();
+</script>
