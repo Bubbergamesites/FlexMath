@@ -367,6 +367,15 @@ body.cc,body.cc *{cursor:none!important}
 @keyframes chevbreath{from{transform:scale(.96);opacity:.18}to{transform:scale(1.05);opacity:.3}}
 @media(prefers-reduced-motion:reduce){#bg i{animation:none!important}}
 .gcount{font:600 12px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:4px 2px 14px}
+
+/* ask before opening a new tab */
+#otab{position:fixed;inset:0;z-index:2000;display:none;place-items:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#otab.on{display:grid}
+#otab .otc{width:min(92vw,420px);padding:26px 26px 22px;border-radius:24px;text-align:left;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+#otab h3{font:650 1.25rem var(--f);letter-spacing:-.02em;margin:0 0 10px}
+#otab p{font:500 15px var(--m);color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:0 0 12px;word-break:break-all}
+#otab small{display:block;color:var(--mu2);font-size:12.5px;margin-bottom:18px}
+#otab .otb{display:flex;gap:10px;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -534,7 +543,7 @@ function musicGuardFn(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('apex_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('apex_'+k,JSON.stringify(v))}catch(e){}}};
 const DEF_WISP='wss://wisp.mercurywork.shop/';
-let S=Object.assign({theme:'onyx',bg:'orbs',blur:26,motion:true,wisp:DEF_WISP,engine:'bubber',h24:false,cloak:'none',cTitle:'',panicKey:'',panicUrl:'https://classroom.google.com',leave:false,eng:'auto',cursor:'ring'},LS.get('settings',{}));
+let S=Object.assign({theme:'onyx',bg:'orbs',blur:26,motion:true,wisp:DEF_WISP,engine:'bubber',h24:false,cloak:'none',cTitle:'',panicKey:'',panicUrl:'https://classroom.google.com',leave:false,eng:'auto',cursor:'ring',askTab:true},LS.get('settings',{}));
 const save=()=>LS.set('settings',S);
 const ENG={bubber:['Bubber Search','https://bubbersearchforbubberbrowser.wasmer.app/#q='],google:['Google','https://www.google.com/search?q='],ddg:['DuckDuckGo','https://duckduckgo.com/?q='],brave:['Brave','https://search.brave.com/search?q='],bing:['Bing','https://www.bing.com/search?q=']};
 const ic=n=>'<svg class="i"><use href="#s-'+n+'"/></svg>';
@@ -660,7 +669,7 @@ function buildSet(){$('#set').innerHTML='<div style="display:flex;justify-conten
 +engineRows()+row('Open game links directly','Skips the proxy. Turn on if a game stays black through it',sw('mpDirect'))+'<h4>Privacy</h4>'+'<div style="padding:12px 0 8px;font-size:14px">Tab cloak<small style="display:block;color:var(--mu);font-size:12px">The title and icon shown on the browser tab</small></div>'+opts('cloak',[...Object.entries(CLOAKS).map(([k,v])=>[k,v[2]||k]),['custom','Custom']])
 +(S.cloak==='custom'?row('Custom title','','<input class="in" id="ct" value="'+esc(S.cTitle)+'">'):'')
 +row('Panic key','Press the combo, or leave empty','<input class="in" id="pk" readonly placeholder="Click, press keys" value="'+esc(S.panicKey)+'">')+row('Panic destination','','<input class="in" id="pu" value="'+esc(S.panicUrl)+'">')
-+row('Confirm before leaving','',sw('leave'))+row('Open in about:blank','Hides Apex from history','<button class="btn" id="ab">Launch</button>')
++row('Ask before opening a new tab','Shows a question before a link or a game opens another browser tab',sw('askTab'))+row('Confirm before leaving','',sw('leave'))+row('Open in about:blank','Hides Apex from history','<button class="btn" id="ab">Launch</button>')
 +'<h4>Cursor</h4>'+cursorRows()+'<h4>Clock</h4>'+row('24-hour time','',sw('h24'))
 +'<h4>Data</h4>'+row('Back up settings','','<button class="btn" id="ex">Export</button>')+row('Restore','','<button class="btn" id="im">Import</button>')+row('Reset Apex','Clears settings and recents','<button class="btn" id="rs">Reset</button>')}
 function openSet(){buildSet();$('#set').classList.add('on');$('#scrim').classList.add('on')}
@@ -1143,6 +1152,60 @@ function gameWatch(w,title,getEng,setEng,getUrl,fresh){
   toast(title+' would not load through the proxy, so it opened directly');
   w.f.src=nu||getUrl()};
  setTimeout(tick,40000)}
+
+/* ---------- Ask before opening a new browser tab ----------
+   Anything in Apex that would open a new tab (a link with target=_blank, or window.open) first shows "Open in a new tab?".
+   This covers Apex itself and every window that lives on Apex's own address (the built-in apps, the library games, and sites
+   shown through Ultraviolet or Scramjet). A game that is shown from another website's address cannot be reached from here. */
+let OT=null;
+function niceUrl(u){
+ try{
+  const x=new URL(u,location.href),p=x.pathname;
+  try{if(typeof __uv$config!=='undefined'&&p.startsWith(__uv$config.prefix))return niceUrl(__uv$config.decodeUrl(p.slice(__uv$config.prefix.length)+x.search+x.hash))}catch(e){}
+  const sj=new URL('sj/',location.href).pathname;
+  if(p.startsWith(sj)&&p.length>sj.length)return niceUrl(decodeURIComponent(p.slice(sj.length))+x.search+x.hash);
+  const s=x.hostname+(x.pathname==='/'?'':x.pathname);return s.length>70?s.slice(0,67)+'...':s;
+ }catch(e){return String(u).slice(0,70)}}
+function askOpen(u){
+ return new Promise(ok=>{
+  if(OT&&OT.classList.contains('on'))return ok(false); /* a second popup while one question is open is dropped */
+  if(!OT){OT=document.createElement('div');OT.id='otab';
+   OT.innerHTML='<div class="otc glass" role="dialog" aria-modal="true" aria-labelledby="ott"><h3 id="ott">Open in a new tab?</h3><p id="otu"></p><small>This leaves Apex and opens another browser tab.</small><div class="otb"><button class="pill" id="otn" type="button">Stay here</button><button class="pill fill" id="oty" type="button">Open</button></div></div>';
+   document.body.appendChild(OT)}
+  const done=v=>{OT.classList.remove('on');document.removeEventListener('keydown',kd,true);ok(v)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();done(true)}};
+  $('#otu').textContent=niceUrl(u);
+  $('#oty').onclick=()=>done(true);$('#otn').onclick=()=>done(false);OT.onclick=e=>{if(e.target===OT)done(false)};
+  document.addEventListener('keydown',kd,true);OT.classList.add('on');setTimeout(()=>{try{$('#oty').focus()}catch(e){}},30)})}
+const NOASK=/^(about:|javascript:|blob:|data:|mailto:|tel:)/i;
+function askedOpen(real,u,t,fe){
+ const s=u==null?'':String(u),tg=String(t||'').toLowerCase();
+ if(!S.askTab||!s||NOASK.test(s)||tg==='_self'||tg==='_top'||tg==='_parent')return real(u,t,fe);
+ askOpen(s).then(yes=>{if(yes)real(u,t,fe)});
+ return null}
+function hookWin(cw,depth){
+ try{
+  if(!cw||cw.__askTab||depth>4)return;
+  const doc=cw.document;if(!doc||!doc.documentElement)return; /* a window from another website throws here and is skipped */
+  cw.__askTab=1;
+  const real=cw.open.bind(cw);
+  cw.open=function(u,t,fe){return askedOpen(real,u,t,fe)};
+  doc.addEventListener('click',e=>{
+   if(!S.askTab||e.defaultPrevented)return;
+   const a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;
+   if(String(a.getAttribute('target')||'').toLowerCase()!=='_blank')return;
+   const h=a.href;if(!/^https?:/i.test(h))return;
+   e.preventDefault();askOpen(h).then(yes=>{if(yes)real(h,'_blank')})},true);
+  let busy=false;
+  const scan=()=>{if(busy)return;busy=true;setTimeout(()=>{busy=false;try{doc.querySelectorAll('iframe').forEach(f=>hookFrame(f,depth+1))}catch(e){}},400)};
+  doc.querySelectorAll('iframe').forEach(f=>hookFrame(f,depth+1));
+  new cw.MutationObserver(scan).observe(doc.documentElement,{childList:true,subtree:true});
+ }catch(e){}}
+function hookFrame(f,depth){
+ if(f.__askLd)return;f.__askLd=1;
+ const run=()=>hookWin(f.contentWindow,depth);
+ f.addEventListener('load',run);run()}
+hookWin(window,0);
 
 /* ---------- Voice call: WebRTC rooms (mesh) with PeerJS' free signalling; the library is built into this file ---------- */
 const VC={peer:null,stream:null,room:'',name:'',slot:-1,myId:'',peers:new Map(),muted:false,deaf:false,ctx:null,timer:0,raf:0,msg:'',joining:false};
