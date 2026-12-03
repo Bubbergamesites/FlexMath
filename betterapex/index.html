@@ -724,6 +724,7 @@ const MW='https://cdn.jsdelivr.net/npm/@mercuryworkshop/',SJCDN=MW+'scramjet@1.1
 const ENGINES=[
  {id:'sj',n:'Scramjet',d:'Fast modern proxy. Needs the sw.js helper.',sw:1},
  {id:'uv',n:'Ultraviolet',d:'The classic proxy. Needs the sw.js helper.',sw:1},
+ {id:'rj',n:'Ramjet',d:'A faster fork of Scramjet. Needs the sw.js helper and the rj folder next to it.',sw:1,rj:1},
  {id:'cobalt',n:'Cobalt',d:'Single-file browser engine. Works anywhere.',app:'browser'},
  {id:'warp',n:'Warp',d:'Single-file proxy from EmmettOS. Works anywhere.',app:'warp'},
  {id:'pebble',n:'Pebble',d:'Tabbed browser, single-file mode. Works anywhere.',app:'pebble'},
@@ -733,14 +734,14 @@ const EN={st:null};
 function engineState(){
  if(EN.p)return EN.p;
  return EN.p=(async()=>{
-  let sw=false,why='';
+  let sw=false,why='',rj=false;
   if(IS_FILE)why='This is a single file (file://). Host it with sw.js beside it to use Ultraviolet and Scramjet.';
   else if(!/^https?:$/.test(location.protocol))why='Open Apex from a web address (https or localhost) to use Ultraviolet and Scramjet.';
   else if(!('serviceWorker' in navigator)||!isSecureContext)why='This browser or address cannot run a service worker (needs https or localhost).';
-  else{try{const r=await fetch(new URL('sw.js',location.href),{cache:'no-store'});const t=r.ok?await r.text():'';if(/UVServiceWorker/.test(t)&&/ScramjetServiceWorker/.test(t))sw=true;else why='sw.js is missing next to this page.'}catch(e){why='sw.js is missing next to this page.'}}
-  EN.st={sw,why};return EN.st})()}
-const engineOK=id=>{const e=ENGINES.find(x=>x.id===id);return !!e&&(!e.sw||!!(EN.st&&EN.st.sw))};
-const engineWhy=id=>{const e=ENGINES.find(x=>x.id===id);return e&&e.sw&&!engineOK(id)?(EN.st?EN.st.why:'Checking for sw.js…'):''};
+  else{try{const r=await fetch(new URL('sw.js',location.href),{cache:'no-store'});const t=r.ok?await r.text():'';if(/UVServiceWorker/.test(t)&&/ScramjetServiceWorker/.test(t)){sw=true;if(/ramjetController/.test(t)){try{rj=(await fetch(new URL('rj/controller/controller.api.js',location.href),{method:'HEAD',cache:'no-store'})).ok}catch(e){}}}else why='sw.js is missing next to this page.'}catch(e){why='sw.js is missing next to this page.'}}
+  EN.st={sw,why,rj};return EN.st})()}
+const engineOK=id=>{const e=ENGINES.find(x=>x.id===id);return !!e&&(!e.sw||!!(EN.st&&EN.st.sw))&&(!e.rj||!!(EN.st&&EN.st.rj))};
+const engineWhy=id=>{const e=ENGINES.find(x=>x.id===id);return e&&e.sw&&!engineOK(id)?(EN.st?(e.rj&&EN.st.sw?'The rj folder (or the Ramjet part of sw.js) is missing next to this page.':EN.st.why):'Checking for sw.js…'):''};
 function curEngine(){const w=S.eng;if(w&&w!=='auto'&&engineOK(w))return w;return engineOK('sj')?'sj':'cobalt'}
 if(IS_FILE)EN.st={sw:false,why:'This is a single file (file://). Host it with sw.js beside it to use Ultraviolet and Scramjet.'};
 engineState().then(st=>{if($('#set').classList.contains('on'))buildSet();if(typeof lkEnv==='function')lkEnv();/* warm the proxy up in the background so the first site opens fast */if(st.sw)setTimeout(()=>ensureProxy().catch(()=>{}),2500)});
@@ -788,7 +789,8 @@ function openVia(u,title,eng,opts){
  recent('u:'+u,title);
  return mk(title,'x'+eng+u,async w=>{
   try{await ensureProxy();
-   let cur=eng,cu=u;const go=()=>{if(cur==='uv')w.f.src=uvAddr(cu);else{if(!w.sj)w.sj=sjc.createFrame(w.f);w.sj.go(cu)}};
+   let cur=eng,cu=u;const goNow=async()=>{if(cur==='uv')w.f.src=uvAddr(cu);else if(cur==='rj'){await ensureRamjet();if(!w.rf)w.rf=RJ.createFrame(w.f);w.rf.go(cu)}else{if(!w.sj)w.sj=sjc.createFrame(w.f);w.sj.go(cu)}};
+   const go=()=>goNow().catch(er=>{if(cur==='rj'){toast('Ramjet did not start ('+er.message+'), using Scramjet');cur='sj';w.rf=null;return goNow().catch(()=>{})}toast('Could not start '+e.n+': '+er.message)});
    go();let tries=0;
    w.f.addEventListener('load',()=>{setTimeout(async()=>{if(tries<2&&proxyBad(w.f)){tries++;try{await nextRelay();go()}catch(e){}}},400)});
    if(opts&&opts.game)gameWatch(w,title,()=>cur,(x,nu)=>{cur=x;if(nu)cu=nu;go()},()=>cu,opts.fresh);
@@ -925,7 +927,7 @@ function cursorApply(){
 function engineRows(){
  const st=EN.st,env=IS_FILE?'Single file (file://)':!st?'Checking for sw.js…':st.sw?'Hosted, sw.js found':'Hosted, sw.js missing';
  const now=ENGINES.find(e=>e.id===curEngine());
- let h=row('Where Apex is running',(st&&!st.sw)?esc(st.why):'Ultraviolet and Scramjet are on.','<b style="font-weight:600;white-space:nowrap">'+env+'</b>');
+ let h=row('Where Apex is running',(st&&!st.sw)?esc(st.why):'Ultraviolet, Scramjet'+(st&&st.rj?' and Ramjet':'')+' are on.','<b style="font-weight:600;white-space:nowrap">'+env+'</b>');
  h+='<div style="padding:12px 0 8px;font-size:14px">Browsing engine<small style="display:block;color:var(--mu);font-size:12px">For websites, links and games that need a proxy. Using now: <b>'+now.n+'</b></small></div>';
  h+='<div class="opts"><button data-k="eng" data-v="auto" class="'+(!S.eng||S.eng==='auto'?'on':'')+'">Auto</button>'+ENGINES.map(e=>{const ok=engineOK(e.id);return '<button data-k="eng" data-v="'+e.id+'" class="'+(S.eng===e.id?'on':'')+'"'+(ok?'':' disabled')+' title="'+esc(ok?e.d:(engineWhy(e.id)||e.d))+'">'+e.n+'</button>'}).join('')+'</div>';
  if(st&&!st.sw)h+='<small style="display:block;color:var(--mu);font-size:12px;margin-top:8px">Ultraviolet and Scramjet are off here. Cobalt, Warp, Pebble and Curl are single-file engines and work without sw.js.</small>';
@@ -975,7 +977,7 @@ async function dcMount(){
  await engineState();
  if(EN.st&&EN.st.sw){
   try{await ensureProxy();const f=document.createElement('iframe');f.title='Discord';f.allow='clipboard-write;fullscreen;autoplay';box.innerHTML='';box.appendChild(f);
-   if(curEngine()==='uv')f.src=uvAddr(url);else sjc.createFrame(f).go(url);return}
+   if(curEngine()==='uv')f.src=uvAddr(url);else if(curEngine()==='rj'){await ensureRamjet();RJ.createFrame(f).go(url)}else sjc.createFrame(f).go(url);return}
   catch(e){if(mode==='proxy'){box.innerHTML='<div class="dc-note"><p>Could not start the proxy: '+esc(e.message)+'</p><div class="dc-btns"><button class="btn" data-dc="mode-direct">Try the direct embed</button></div></div>';return}}
   return direct()}
  /* no helper: use the chat directly unless it is blocked (or you asked for the proxy), then the single-file Warp engine */
@@ -1206,6 +1208,28 @@ function hookFrame(f,depth){
  const run=()=>hookWin(f.contentWindow,depth);
  f.addEventListener('load',run);run()}
 hookWin(window,0);
+
+/* ---------- Ramjet (the Ramjet choice in Settings) ----------
+   Ramjet 2.0.67-ramjet.3, a faster fork of Scramjet (files in rj/, pinned copy with its licence). It runs in the same helper
+   (sw.js) as Ultraviolet and Scramjet, reaches the web through libcurl over the same Wisp relay, and keeps its own address
+   prefix (~/sj/) inside Apex's folder so the helper's scope covers it. If it does not start, the page that asked uses Scramjet. */
+const LT2=MW+'libcurl-transport@2.0.6/dist/index.mjs',PTX=MW+'proxy-transports@1.0.2/dist/index.js';
+let RJ=null,RJCurl=null,rjP=null;
+async function rjTransport(){const t=new RJCurl({wisp:RELAYS[RI]});await tmo(t.init(),25000,'Connecting');return t}
+function ensureRamjet(){
+ return rjP=rjP||(async()=>{
+  await ensureProxy(); /* registers the helper and picks a relay */
+  const base=new URL('rj/',location.href).pathname;
+  await loadJS(base+'ramjet/ramjet.js');await loadJS(base+'controller/controller.api.js');await loadJS(PTX);
+  const mod=await import(LT2);RJCurl=mod.LibcurlClient||mod.default;
+  const reg=(await navigator.serviceWorker.getRegistration())||(await navigator.serviceWorker.register('sw.js'));await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller)await Promise.race([new Promise(ok=>navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true})),new Promise(ok=>setTimeout(ok,10000))]);
+  const swk=navigator.serviceWorker.controller||reg.active;if(!swk)throw new Error('the helper did not start');
+  RJ=new $ramjetController.Controller({serviceworker:swk,transport:await rjTransport(),config:{prefix:new URL('~/sj/',location.href).pathname,ramjetPath:base+'ramjet/ramjet.js',injectPath:base+'controller/controller.inject.js',wasmPath:base+'ramjet/ramjet.wasm'}});
+  await tmo(RJ.wait(),25000,'Starting Ramjet');
+  const bare=new ProxyTransports.BareCompatibleClient(RJ.transport);
+  for(let k=0;;k++){try{await tmo(bare.fetch('https://example.com/',{method:'HEAD'}),10000,'Connecting');break}catch(x){if(k>=6)throw x;await new Promise(r=>setTimeout(r,400*(k+1)))}}
+ })().catch(e=>{rjP=null;throw e})}
 
 /* ---------- Voice call: WebRTC rooms (mesh) with PeerJS' free signalling; the library is built into this file ---------- */
 const VC={peer:null,stream:null,room:'',name:'',slot:-1,myId:'',peers:new Map(),muted:false,deaf:false,ctx:null,timer:0,raf:0,msg:'',joining:false};

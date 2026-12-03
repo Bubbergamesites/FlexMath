@@ -1,4 +1,4 @@
-/* Apex helper: ONE file that runs both Ultraviolet and Scramjet.
+/* Apex helper: ONE file that runs Ultraviolet, Scramjet and Ramjet.
    Browsers only run a service worker (the two proxies) or a shared worker (bare-mux, the network part) from the page's
    own site, so this file plays all three parts and pulls the networking pieces from jsDelivr. If this file is missing
    next to the page, Apex switches Ultraviolet and Scramjet off and uses its single-file engines instead. */
@@ -17,10 +17,14 @@ if (typeof SharedWorkerGlobalScope !== "undefined" && self instanceof SharedWork
   const uv = new UVServiceWorker();
   /* ---- Scramjet 1.1.0 ---- */
   importScripts("sj.all.js");
+  /* ---- Ramjet 2.0.67-ramjet.3: a faster fork of Scramjet 2 (files in rj/, see rj/SOURCE.txt). Its helper part only hands the
+     requests under its address prefix to the page, which fetches them; the page picks the engine. ---- */
+  importScripts("rj/controller/controller.sw.js");
   const { ScramjetServiceWorker } = $scramjetLoadWorker();
   const scramjet = new ScramjetServiceWorker();
   const ADS = new Set("doubleclick.net googlesyndication.com googleadservices.com adservice.google.com googletagservices.com google-analytics.com googletagmanager.com pagead2.googlesyndication.com adnxs.com amazon-adsystem.com taboola.com outbrain.com criteo.com criteo.net scorecardresearch.com moatads.com pubmatic.com rubiconproject.com openx.net casalemedia.com adsrvr.org advertising.com quantserve.com popads.net propellerads.com exoclick.com adsterra.com hotjar.com teads.tv smartadserver.com media.net mgid.com adcolony.com applovin.com 2mdn.net".split(" "));
   const realOf = url => { try { const p = new URL(url).pathname; return decodeURIComponent(p.slice(p.indexOf("/sj/") + 4)); } catch (e) { return url; } };
+  const rjReal = url => { try { const p = new URL(url).pathname, i = p.indexOf("/~/sj/"); return i < 0 ? url : decodeURIComponent(p.slice(i + 6).split("/").slice(2).join("/")); } catch (e) { return url; } };
   const isAd = url => { let h; try { h = new URL(realOf(url)).hostname; } catch (e) { return false; } for (;;) { if (ADS.has(h)) return true; const d = h.indexOf("."); if (d < 0) return false; h = h.slice(d + 1); } };
   /* Scramjet loads its WebAssembly into a site's background scripts with importScripts(), which needs a script, but jsDelivr
      sends the file as application/wasm, so repackage it here */
@@ -60,8 +64,17 @@ if (typeof SharedWorkerGlobalScope !== "undefined" && self instanceof SharedWork
     }
     return r;
   }
+  /* a Ramjet request: the same ad blocking as Scramjet's */
+  async function rjFetch(e) {
+    if (e.request.mode !== "navigate") {
+      let h; try { h = new URL(rjReal(e.request.url)).hostname; } catch (er) { h = ""; }
+      for (; h;) { if (ADS.has(h)) return new Response(null, { status: 204 }); const d = h.indexOf("."); if (d < 0) break; h = h.slice(d + 1); }
+    }
+    return $ramjetController.route(e);
+  }
   self.addEventListener("fetch", e => {
     if (uv.route(e)) e.respondWith(uvFetch(e));
+    else if ($ramjetController.shouldRoute(e)) e.respondWith(rjFetch(e));
     else e.respondWith(scramjetFetch(e));
   });
 }

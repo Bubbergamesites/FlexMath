@@ -1,0 +1,10 @@
+Ramjet 2.0.67-ramjet.3 (commit 81420ac2d1b0d3ea1a6928e91e2e3e40c5f362bd), a fork of Scramjet by Mercury Workshop.
+License: AGPL-3.0-only (see LICENSE). These files are unmodified copies from the release's browser archive.
+Release page: https://gitlab.com/hackz00/ramjet/-/releases/v2.0.67-ramjet.3
+Complete corresponding source:
+  https://gitlab.com/hackz00/ramjet/-/releases/v2.0.67-ramjet.3/downloads/ramjet-source-2.0.67-ramjet.3-81420ac2.tar.gz
+  sha256 061ef5586a9782a200b7f84d3b9b3163e846e9b5785795593f0eb7ac94a49f7a
+Browser archive used: ramjet-browser-2.0.67-ramjet.3-81420ac2.tar.gz
+  sha256 935abc0a7ad8b37f013f3357efc432fa813fcfe8e6e8f91ffac69871e6426018
+The transport (@mercuryworkshop/libcurl-transport 2.0.6, AGPL-3.0-only) and @mercuryworkshop/proxy-transports 1.0.2
+are loaded from jsDelivr at those exact versions; their source is on npm and github.com/MercuryWorkshop.
